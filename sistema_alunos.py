@@ -2,12 +2,11 @@ import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 import pandas as pd
 
-# Lista para armazenar alunos
+# Lista para armazenar os alunos
 alunos = []
 
 # ===== Funções =====
 def adicionar_aluno():
-    """Adiciona um aluno à lista e atualiza a tabela"""
     nome = entry_nome.get()
     idade = entry_idade.get()
     curso = entry_curso.get()
@@ -29,14 +28,12 @@ def adicionar_aluno():
     limpar_campos()
 
 def limpar_campos():
-    """Limpa os campos de entrada"""
     entry_nome.delete(0, tk.END)
     entry_idade.delete(0, tk.END)
     entry_curso.delete(0, tk.END)
     entry_nota.delete(0, tk.END)
 
 def atualizar_tabela(lista=None):
-    """Atualiza a tabela com os alunos"""
     if lista is None:
         lista = alunos
     for item in tree.get_children():
@@ -45,7 +42,6 @@ def atualizar_tabela(lista=None):
         tree.insert("", tk.END, values=(aluno["Nome"], aluno["Idade"], aluno["Curso"], aluno["Nota Final"]))
 
 def filtrar_notas():
-    """Filtra alunos por nota mínima"""
     try:
         media = float(entry_media.get())
     except:
@@ -55,7 +51,6 @@ def filtrar_notas():
     atualizar_tabela(filtrados)
 
 def salvar_csv():
-    """Salva todos os alunos em CSV"""
     if not alunos:
         messagebox.showinfo("Aviso", "Nenhum aluno para salvar!")
         return
@@ -67,7 +62,6 @@ def salvar_csv():
         messagebox.showinfo("Sucesso", f"Arquivo salvo em:\n{caminho}")
 
 def carregar_csv():
-    """Carrega alunos de um arquivo CSV"""
     try:
         caminho = filedialog.askopenfilename(filetypes=[("CSV files", "*.csv")])
         if not caminho:
@@ -80,11 +74,31 @@ def carregar_csv():
     except:
         messagebox.showerror("Erro", "Não foi possível carregar o arquivo!")
 
-# ===== Interface =====
+def exportar_filtrados():
+    dados = []
+    for item in tree.get_children():
+        valores = tree.item(item, "values")
+        dados.append({
+            "Nome": valores[0],
+            "Idade": valores[1],
+            "Curso": valores[2],
+            "Nota Final": valores[3]
+        })
+    if not dados:
+        messagebox.showinfo("Aviso", "Nenhum dado para exportar!")
+        return
+    df = pd.DataFrame(dados)
+    caminho = filedialog.asksaveasfilename(defaultextension=".csv",
+                                           filetypes=[("CSV files", "*.csv")])
+    if caminho:
+        df.to_csv(caminho, index=False)
+        messagebox.showinfo("Sucesso", f"Relatório exportado como:\n{caminho}")
+
+# ===== Interface gráfica =====
 janela = tk.Tk()
-janela.title("Cadastro de Alunos")
-janela.geometry("700x500")
-janela.configure(bg="#f5f5f5")
+janela.title("Sistema de Cadastro de Alunos")
+janela.geometry("750x500")
+janela.configure(bg="#f0f0f0")
 
 # --- Frame Cadastro ---
 frame_cadastro = tk.LabelFrame(janela, text="Cadastrar Aluno", padx=10, pady=10)
@@ -106,7 +120,9 @@ tk.Label(frame_cadastro, text="Nota Final:").grid(row=1, column=2)
 entry_nota = tk.Entry(frame_cadastro, width=10)
 entry_nota.grid(row=1, column=3, padx=5)
 
-tk.Button(frame_cadastro, text="Adicionar", bg="#4CAF50", fg="white", command=adicionar_aluno).grid(row=2, column=0, columnspan=4, pady=5, sticky="we")
+tk.Button(frame_cadastro, text="Adicionar", bg="#4CAF50", fg="white", command=adicionar_aluno).grid(
+    row=2, column=0, columnspan=4, pady=5, sticky="we"
+)
 
 # --- Frame Filtro ---
 frame_filtro = tk.LabelFrame(janela, text="Filtrar Alunos por Nota", padx=10, pady=10)
@@ -128,8 +144,9 @@ tree.pack(fill="both", expand=True, padx=10, pady=10)
 frame_botoes = tk.Frame(janela)
 frame_botoes.pack(pady=5)
 
-tk.Button(frame_botoes, text="Salvar CSV", command=salvar_csv).grid(row=0, column=0, padx=10)
-tk.Button(frame_botoes, text="Carregar CSV", command=carregar_csv).grid(row=0, column=1, padx=10)
+tk.Button(frame_botoes, text="Salvar CSV", bg="#4CAF50", fg="white", command=salvar_csv).grid(row=0, column=0, padx=10)
+tk.Button(frame_botoes, text="Carregar CSV", bg="#FFC107", fg="black", command=carregar_csv).grid(row=0, column=1, padx=10)
+tk.Button(frame_botoes, text="Exportar Filtrados", bg="#9C27B0", fg="white", command=exportar_filtrados).grid(row=0, column=2, padx=10)
 
-# ===== Rodar janela =====
+# ===== Rodar a janela =====
 janela.mainloop()
